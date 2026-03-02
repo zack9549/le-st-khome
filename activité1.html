@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeu - Devine l'Animal du Québec</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #2E86DE, #5DADE2);
+    margin: 0;
+    text-align: center;
+    color: #333;
+}
+
+.container {
+    background: white;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 800px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1 {
+    color: #2E86DE;
+}
+
+.question {
+    font-size: 22px;
+    margin: 20px 0;
+}
+
+button, select {
+    padding: 12px 25px;
+    border-radius: 30px;
+    border: none;
+    margin-top: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button {
+    background: #F4D03F;
+}
+
+button:hover {
+    background: #f1c40f;
+}
+
+select {
+    font-size: 16px;
+}
+
+.score-board {
+    margin-top: 20px;
+    font-size: 20px;
+    color: #2E86DE;
+}
+
+.result {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.table-score {
+    margin: 30px auto;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.table-score th, .table-score td {
+    border: 1px solid #2E86DE;
+    padding: 10px;
+    text-align: center;
+}
+
+.table-score th {
+    background-color: #AED6F1;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🎵 Devine l'Animal du Québec</h1>
+
+<div id="quiz-container">
+    <div class="question" id="question">Clique sur "Jouer le son" pour commencer !</div>
+    <button onclick="playSound()">▶ Jouer le son</button>
+    <br>
+    <select id="answer">
+        <option value="">Choisis une réponse</option>
+    </select>
+    <br>
+    <button onclick="checkAnswer()">Valider</button>
+    <div class="result" id="result"></div>
+</div>
+
+<div class="score-board">
+Pointage : <span id="score">0</span>
+</div>
+
+<h2>Grille de pointage</h2>
+<table class="table-score" id="scoreTable">
+<tr>
+    <th>#</th>
+    <th>Question</th>
+    <th>Réponse donnée</th>
+    <th>Correcte</th>
+    <th>Points</th>
+</tr>
+</table>
+</div>
+
+<script>
+const questions = [
+    {animal:"Loup", sound:"https://www.soundjay.com/animal/wolf-howling-1.mp3"},
+    {animal:"Hibou", sound:"https://www.soundjay.com/animal/owl-hoots-1.mp3"},
+    {animal:"Castor", sound:"https://www.soundjay.com/animal/beaver-chatter-1.mp3"},
+    {animal:"Loup", sound:"https://www.soundjay.com/animal/wolf-howl-2.mp3"},
+    {animal:"Hibou", sound:"https://www.soundjay.com/animal/owl-hoots-2.mp3"},
+];
+
+const animals = ["Loup","Hibou","Castor"];
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+    let q = questions[current];
+    document.getElementById("question").innerText = "Question " + (current+1) + " : À quel animal appartient ce son ?";
+    let select = document.getElementById("answer");
+    select.innerHTML = '<option value="">Choisis une réponse</option>';
+    animals.forEach(a => {
+        let option = document.createElement("option");
+        option.value = a;
+        option.text = a;
+        select.add(option);
+    });
+    document.getElementById("result").innerText = "";
+}
+
+function playSound() {
+    let audio = new Audio(questions[current].sound);
+    audio.play();
+}
+
+function checkAnswer() {
+    let answer = document.getElementById("answer").value;
+    if(answer === "") return alert("Choisis une réponse !");
+    let q = questions[current];
+    let points = 0;
+    if(answer === q.animal){
+        score++;
+        points = 1;
+        document.getElementById("result").innerText = "Bravo ! Correct 🎉";
+        document.getElementById("result").style.color = "green";
+    } else {
+        document.getElementById("result").innerText = "Oups ! Mauvaise réponse 😅";
+        document.getElementById("result").style.color = "red";
+    }
+
+    document.getElementById("score").innerText = score;
+
+    // Ajouter à la grille
+    let table = document.getElementById("scoreTable");
+    let row = table.insertRow(-1);
+    row.insertCell(0).innerText = current+1;
+    row.insertCell(1).innerText = "Son de l'animal";
+    row.insertCell(2).innerText = answer;
+    row.insertCell(3).innerText = q.animal;
+    row.insertCell(4).innerText = points;
+
+    current++;
+    if(current < questions.length){
+        loadQuestion();
+    } else {
+        alert("Le jeu est terminé ! Ton score final est : " + score + "/" + questions.length);
+        document.getElementById("quiz-container").style.display = "none";
+    }
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
